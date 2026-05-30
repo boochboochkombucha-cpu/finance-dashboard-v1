@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BoochBooch Kombucha · Interactive Dashboard</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #f8f9fa;
+  --card-bg: #ffffff;
+  --border: #e5e7eb;
+  --text-primary: #111827;
+  --text-secondary: #6b7280;
+  --text-muted: #9ca3af;
+  --emerald: #059669;
+  --emerald-light: #ecfdf5;
+  --amber: #d97706;
+  --amber-light: #fffbeb;
+  --blue: #2563eb;
+  --blue-light: #eff6ff;
+  --rose: #e11d48;
+  --rose-light: #fef2f2;
+  --hover-bg: #f3f4f6;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 20px;
+}
+
+/* Header */
+.header {
+  margin-bottom: 28px;
+}
+
+.header .brand {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+
+.header h1 {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.5px;
+}
+
+.header .meta {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+
+.header .meta span {
+  margin-right: 16px;
+}
+
+/* Stat Cards */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 800px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 400px) {
+  .stats-grid { grid-template-columns: 1fr; }
+}
+
+.stat-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  position: relative;
+}
+
+.stat-card:hover {
+  border-color: var(--text-muted);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+.stat-card.active {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px var(--blue-light);
+}
+
+.stat-card .label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.stat-card .value {
+  font-size: 26px;
+  font-weight: 700;
+  margin-top: 6px;
+  letter-spacing: -0.5px;
+}
+
+.stat-card .sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.stat-card .click-hint {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-size: 10px;
+  color: var(--text-muted);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.stat-card:hover .click-hint {
+  opacity: 1;
+}
+
+.c-emerald { color: var(--emerald); }
+.c-amber { color: var(--amber); }
+.c-blue { color: var(--blue); }
+.c-rose { color: var(--rose); }
+
+/* Main Grid */
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  .main-grid { grid-template-columns: 1fr; }
+}
+
+/* Sections / Cards */
+.section {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.section h2 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.section h2 .count {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/* Year Toggle */
+.year-toggle {
+  display: flex;
+  gap: 4px;
+  background: var(--bg);
+  padding: 3px;
+  border-radius: 8px;
+}
+
+.year-toggle button {
+  padding: 6px 14px;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.year-toggle button.active {
+  background: var(--card-bg);
+  color: var(--text-primary);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.year-toggle button:hover:not(.active) {
+  color: var(--text-primary);
+}
+
+/* Bar Chart */
+.bar-chart {
+  margin-top: 12px;
+}
+
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  cursor: pointer;
+  border-radius: 6px;
+  margin: 0 -8px;
+  padding-left: 8px;
+  padding-right: 8px;
+  transition: background 0.1s;
+}
+
+.bar-row:hover {
+  background: var(--hover-bg);
+}
+
+.bar-row.active {
+  background: var(--blue-light);
+}
+
+.bar-row .month {
+  width: 32px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.bar-row .bar-wrap {
+  flex: 1;
+  height: 22px;
+  background: var(--bg);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.bar-row .bar-fill {
+  height: 100%;
+  background: var(--emerald);
+  border-radius: 4px;
+  min-width: 4px;
+  transition: width 0.3s ease;
+}
+
+.bar-row .amount {
+  width: 72px;
+  text-align: right;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* Table */
+.table-header {
+  display: flex;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 4px;
+}
+
+.table-header span {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.table-header span:hover {
+  color: var(--text-secondary);
+}
+
+.table-header .sort-icon {
+  font-size: 8px;
+}
+
+.table-row {
+  display: flex;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid #f3f4f6;
+  cursor: pointer;
+  transition: background 0.1s;
+  margin: 0 -8px;
+  padding-left: 8px;
+  padding-right: 8px;
+  border-radius: 6px;
+}
+
+.table-row:hover {
+  background: var(--hover-bg);
+}
+
+.table-row:last-child {
+  border-bottom: none;
+}
+
+.col-client { flex: 1; min-width: 0; }
+.col-amount { width: 80px; text-align: right; font-weight: 600; }
+.col-invoice { width: 70px; color: var(--text-muted); font-size: 12px; }
+.col-date { width: 85px; color: var(--text-muted); font-size: 12px; }
+.col-terms { width: 60px; font-size: 11px; color: var(--text-muted); }
+.col-status { width: 70px; }
+
+.client-name {
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Tags */
+.tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+.tag-good { background: var(--emerald-light); color: var(--emerald); }
+.tag-watch { background: var(--amber-light); color: var(--amber); }
+.tag-risk { background: var(--rose-light); color: var(--rose); }
+.tag-paid { background: var(--emerald-light); color: var(--emerald); }
+.tag-pending { background: var(--amber-light); color: var(--amber); }
+.tag-partial { background: var(--blue-light); color: var(--blue); }
+
+/* Client List */
+.search-box {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 12px;
+  transition: border-color 0.15s;
+}
+
+.search-box:focus {
+  outline: none;
+  border-color: var(--blue);
+}
+
+.client-list {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.client-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.client-item:hover {
+  background: var(--hover-bg);
+}
+
+.client-item.active {
+  background: var(--blue-light);
+}
+
+.client-item .name {
+  font-weight: 500;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-right: 8px;
+}
+
+.client-item .info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.client-item .ytd {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Drill Down Panel */
+.drill-panel {
+  position: fixed;
+  top: 0;
+  right: -450px;
+  width: 450px;
+  max-width: 100vw;
+  height: 100vh;
+  background: var(--card-bg);
+  border-left: 1px solid var(--border);
+  box-shadow: -4px 0 24px rgba(0,0,0,0.1);
+  transition: right 0.3s ease;
+  z-index: 1000;
+  overflow-y: auto;
+}
+
+.drill-panel.open {
+  right: 0;
+}
+
+.drill-header {
+  position: sticky;
+  top: 0;
+  background: var(--card-bg);
+  padding: 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.drill-header h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.drill-header .close-btn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: var(--hover-bg);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 18px;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.1s;
+}
+
+.drill-header .close-btn:hover {
+  background: var(--border);
+  color: var(--text-primary);
+}
+
+.drill-content {
+  padding: 20px;
+}
+
+.drill-summary {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.drill-stat {
+  background: var(--bg);
+  padding: 14px;
+  border-radius: 8px;
+}
+
+.drill-stat .label {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.drill-stat .value {
+  font-size: 20px;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.drill-invoices h4 {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  color: var(--text-secondary);
+}
+
+.invoice-row {
+  display: grid;
+  grid-template-columns: 70px 80px 50px 60px 80px 60px;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f3f4f6;
+  font-size: 12px;
+}
+
+.invoice-row.header {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  padding-bottom: 8px;
+}
+
+.invoice-row:last-child {
+  border-bottom: none;
+}
+
+/* Backdrop */
+.backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0,0,0,0.3);
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s;
+  z-index: 999;
+}
+
+.backdrop.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Expenses */
+.expense-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.expense-row:last-child {
+  border-bottom: none;
+}
+
+.expense-row .cat {
+  flex: 1;
+  font-size: 13px;
+}
+
+.expense-row .bar-mini {
+  width: 80px;
+  height: 6px;
+  background: var(--bg);
+  border-radius: 3px;
+  margin: 0 12px;
+}
+
+.expense-row .bar-mini-fill {
+  height: 100%;
+  background: var(--rose);
+  border-radius: 3px;
+}
+
+.expense-row .amount {
+  font-size: 13px;
+  font-weight: 600;
+  width: 70px;
+  text-align: right;
+}
+
+/* Active Filter Badge */
+.active-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--blue-light);
+  color: var(--blue);
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  margin-bottom: 16px;
+}
+
+.active-filter .clear {
+  cursor: pointer;
+  font-weight: 700;
+  margin-left: 4px;
+}
+
+.active-filter .clear:hover {
+  color: var(--rose);
+}
+
+/* Loading */
+.loading {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-muted);
+}
+
+.loading-spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--border);
+  border-top-color: var(--blue);
+  border-radius: 50%;
+  margin: 0 auto 16px;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-muted);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+</style>
+</head>
+<body>
+
+<div class="container" id="app">
+  <div class="loading">
+    <div class="loading-spinner"></div>
+    <div>Loading dashboard data...</div>
+  </div>
+</div>
+
+<div class="backdrop" id="backdrop"></div>
+<div class="drill-panel" id="drillPanel">
+  <div class="drill-header">
+    <h3 id="drillTitle">Details</h3>
+    <button class="close-btn" onclick="closeDrill()">&times;</button>
+  </div>
+  <div class="drill-content" id="drillContent"></div>
+</div>
+
+<script>
+// State
+let data = null;
+let state = {
+  filter: null,        // { type: 'outstanding' | 'month' | 'client', value: any }
+  chartYear: 2026,
+  sortCol: 'amount',
+  sortDir: 'desc',
+  searchQuery: '',
+};
+
+// Load state from URL hash
+function loadStateFromHash() {
+  const hash = window.location.hash.slice(1);
+  if (!hash) return;
+  try {
+    const params = new URLSearchParams(hash);
+    if (params.has('filter')) {
+      state.filter = JSON.parse(decodeURIComponent(params.get('filter')));
+    }
+    if (params.has('year')) {
+      state.chartYear = parseInt(params.get('year'));
+    }
+  } catch (e) {
+    console.warn('Failed to parse hash state:', e);
+  }
+}
+
+// Save state to URL hash
+function saveStateToHash() {
+  const params = new URLSearchParams();
+  if (state.filter) {
+    params.set('filter', encodeURIComponent(JSON.stringify(state.filter)));
+  }
+  if (state.chartYear !== 2026) {
+    params.set('year', state.chartYear);
+  }
+  window.location.hash = params.toString();
+}
+
+// Format currency
+function formatRM(amount) {
+  return 'RM ' + amount.toLocaleString('en-MY', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+}
+
+// Get filtered invoices
+function getFilteredInvoices() {
+  if (!data) return [];
+  let invoices = [...data.invoices];
+
+  if (state.filter) {
+    switch (state.filter.type) {
+      case 'outstanding':
+        invoices = invoices.filter(inv => inv.payment_status !== 'PAID');
+        break;
+      case 'month':
+        invoices = invoices.filter(inv =>
+          inv.month === state.filter.value.month && inv.year === state.filter.value.year
+        );
+        break;
+      case 'client':
+        invoices = invoices.filter(inv =>
+          inv.client.toLowerCase() === state.filter.value.toLowerCase()
+        );
+        break;
+    }
+  }
+
+  return invoices;
+}
+
+// Get outstanding invoices for table
+function getOutstandingInvoices() {
+  if (!data) return [];
+  let invoices = data.invoices.filter(inv => inv.payment_status !== 'PAID' && inv.balance > 0);
+
+  // Sort
+  invoices.sort((a, b) => {
+    let valA, valB;
+    switch (state.sortCol) {
+      case 'client':
+        valA = a.client.toLowerCase();
+        valB = b.client.toLowerCase();
+        break;
+      case 'amount':
+        valA = a.balance;
+        valB = b.balance;
+        break;
+      case 'status':
+        valA = a.payment_status;
+        valB = b.payment_status;
+        break;
+      default:
+        valA = a.balance;
+        valB = b.balance;
+    }
+    if (state.sortDir === 'asc') {
+      return valA > valB ? 1 : -1;
+    }
+    return valA < valB ? 1 : -1;
+  });
+
+  return invoices;
+}
+
+// Render header and stats
+function renderHeader() {
+  const summary = data.summary;
+  const isOutstandingActive = state.filter?.type === 'outstanding';
+
+  return `
+    <div class="header">
+      <div class="brand">BoochBooch Kombucha</div>
+      <h1>Finance Dashboard</h1>
+      <div class="meta">
+        <span>Updated: ${data.generated_at}</span>
+        <span>${summary.total_invoices} invoices</span>
+        <span>${summary.unique_clients} clients</span>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card" onclick="clearFilter()">
+        <span class="click-hint">View all</span>
+        <div class="label">All-Time Revenue</div>
+        <div class="value c-blue">${formatRM(summary.all_time_revenue)}</div>
+        <div class="sub">${(summary.collection_rate * 100).toFixed(1)}% collected</div>
+      </div>
+      <div class="stat-card ${isOutstandingActive ? 'active' : ''}" onclick="setFilter('outstanding')">
+        <span class="click-hint">Click to filter</span>
+        <div class="label">Outstanding</div>
+        <div class="value c-amber">${formatRM(summary.all_time_outstanding)}</div>
+        <div class="sub">Unpaid invoices</div>
+      </div>
+      <div class="stat-card" onclick="setFilter('month', {month: '${summary.current_month}', year: ${summary.current_year}})">
+        <span class="click-hint">Click to filter</span>
+        <div class="label">${summary.current_month} ${summary.current_year}</div>
+        <div class="value c-emerald">${formatRM(summary.current_month_sales)}</div>
+        <div class="sub">Current month</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Tracked Expenses</div>
+        <div class="value c-rose">${formatRM(summary.expenses_total)}</div>
+        <div class="sub">Undercounted</div>
+      </div>
+    </div>
+  `;
+}
+
+// Render active filter badge
+function renderFilterBadge() {
+  if (!state.filter) return '';
+
+  let label = '';
+  switch (state.filter.type) {
+    case 'outstanding':
+      label = 'Showing: Unpaid invoices';
+      break;
+    case 'month':
+      label = `Showing: ${state.filter.value.month} ${state.filter.value.year}`;
+      break;
+    case 'client':
+      label = `Showing: ${state.filter.value}`;
+      break;
+  }
+
+  return `
+    <div class="active-filter">
+      ${label}
+      <span class="clear" onclick="clearFilter()">&times; Clear</span>
+    </div>
+  `;
+}
+
+// Render bar chart
+function renderBarChart() {
+  const monthly = data.monthly_summary.filter(m => m.year === state.chartYear);
+  const maxSales = Math.max(...monthly.map(m => m.total_sales), 1);
+
+  const bars = monthly.map(m => {
+    const widthPct = (m.total_sales / maxSales) * 100;
+    const isActive = state.filter?.type === 'month' &&
+                     state.filter.value.month === m.month &&
+                     state.filter.value.year === m.year;
+    return `
+      <div class="bar-row ${isActive ? 'active' : ''}" onclick="setFilter('month', {month: '${m.month}', year: ${m.year}})">
+        <span class="month">${m.month_abbrev}</span>
+        <span class="bar-wrap"><span class="bar-fill" style="width:${widthPct}%"></span></span>
+        <span class="amount">${formatRM(m.total_sales)}</span>
+      </div>
+    `;
+  }).join('');
+
+  const years = [...new Set(data.monthly_summary.map(m => m.year))].sort();
+  const yearButtons = years.map(y => `
+    <button class="${state.chartYear === y ? 'active' : ''}" onclick="setChartYear(${y})">${y}</button>
+  `).join('');
+
+  return `
+    <div class="section">
+      <h2>
+        Monthly Revenue
+        <div class="year-toggle">${yearButtons}</div>
+      </h2>
+      <div class="bar-chart">${bars}</div>
+    </div>
+  `;
+}
+
+// Render outstanding table
+function renderOutstandingTable() {
+  const invoices = getOutstandingInvoices();
+  const total = invoices.reduce((sum, inv) => sum + inv.balance, 0);
+
+  const sortIcon = (col) => {
+    if (state.sortCol !== col) return '';
+    return `<span class="sort-icon">${state.sortDir === 'asc' ? '\\u25B2' : '\\u25BC'}</span>`;
+  };
+
+  const rows = invoices.slice(0, 15).map(inv => `
+    <div class="table-row" onclick="openClientDrill('${inv.client.replace(/'/g, "\\'")}')">
+      <div class="col-client"><span class="client-name">${inv.client}</span></div>
+      <div class="col-amount">${formatRM(inv.balance)}</div>
+      <div class="col-invoice">${inv.invoice_num}</div>
+      <div class="col-date">${inv.date_display}</div>
+      <div class="col-terms">${inv.payment_terms || '-'}</div>
+      <div class="col-status"><span class="tag tag-${inv.payment_status.toLowerCase()}">${inv.payment_status}</span></div>
+    </div>
+  `).join('');
+
+  return `
+    <div class="section">
+      <h2>
+        Outstanding Payments
+        <span class="count">${formatRM(total)} total</span>
+      </h2>
+      <div class="table-header">
+        <span class="col-client" onclick="sortTable('client')">Client ${sortIcon('client')}</span>
+        <span class="col-amount" onclick="sortTable('amount')">Amount ${sortIcon('amount')}</span>
+        <span class="col-invoice">Invoice</span>
+        <span class="col-date">Date</span>
+        <span class="col-terms">Terms</span>
+        <span class="col-status" onclick="sortTable('status')">Status ${sortIcon('status')}</span>
+      </div>
+      ${rows || '<div class="empty-state">No outstanding invoices</div>'}
+    </div>
+  `;
+}
+
+// Render client list
+function renderClientList() {
+  let clients = [...data.clients].sort((a, b) => b.ytd_sales - a.ytd_sales);
+
+  if (state.searchQuery) {
+    const q = state.searchQuery.toLowerCase();
+    clients = clients.filter(c => c.name.toLowerCase().includes(q));
+  }
+
+  const items = clients.map(c => {
+    const isActive = state.filter?.type === 'client' &&
+                     state.filter.value.toLowerCase() === c.name.toLowerCase();
+    return `
+      <div class="client-item ${isActive ? 'active' : ''}" onclick="openClientDrill('${c.name.replace(/'/g, "\\'")}')">
+        <span class="name">${c.name}</span>
+        <div class="info">
+          <span class="ytd">${formatRM(c.ytd_sales)}</span>
+          <span class="tag tag-${c.status.toLowerCase()}">${c.status}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div class="section">
+      <h2>
+        Clients
+        <span class="count">${data.summary.unique_clients} total</span>
+      </h2>
+      <input type="text" class="search-box" placeholder="Search clients..."
+             value="${state.searchQuery}" oninput="setSearch(this.value)">
+      <div class="client-list">
+        ${items || '<div class="empty-state">No clients found</div>'}
+      </div>
+    </div>
+  `;
+}
+
+// Render expenses
+function renderExpenses() {
+  const maxAmount = Math.max(...data.expenses_by_category.map(e => e.amount), 1);
+
+  const rows = data.expenses_by_category.map(e => {
+    const widthPct = (e.amount / maxAmount) * 100;
+    // Shorten category names
+    let cat = e.category
+      .replace('Ingredients—', '')
+      .replace('Marketing & Content', 'Marketing')
+      .replace('Logistics—Fuel & Delivery', 'Logistics');
+    return `
+      <div class="expense-row">
+        <div class="cat">${cat}</div>
+        <div class="bar-mini"><div class="bar-mini-fill" style="width:${widthPct}%"></div></div>
+        <div class="amount">${formatRM(e.amount)}</div>
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div class="section">
+      <h2>
+        Expenses by Category
+        <span class="count">${formatRM(data.summary.expenses_total)} total</span>
+      </h2>
+      ${rows}
+    </div>
+  `;
+}
+
+// Render client health summary
+function renderClientHealth() {
+  const health = data.client_health;
+  return `
+    <div class="section">
+      <h2>Client Health</h2>
+      <div class="expense-row">
+        <div class="cat"><span class="tag tag-good">GOOD</span> Paying on time</div>
+        <div class="amount">${health.good}</div>
+      </div>
+      <div class="expense-row">
+        <div class="cat"><span class="tag tag-watch">WATCH</span> Slow or irregular</div>
+        <div class="amount">${health.watch}</div>
+      </div>
+      <div class="expense-row">
+        <div class="cat"><span class="tag tag-risk">RISK</span> Possibly inactive</div>
+        <div class="amount">${health.risk}</div>
+      </div>
+    </div>
+  `;
+}
+
+// Main render
+function render() {
+  if (!data) return;
+
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    ${renderHeader()}
+    ${renderFilterBadge()}
+    <div class="main-grid">
+      <div class="left-col">
+        ${renderBarChart()}
+        ${renderOutstandingTable()}
+      </div>
+      <div class="right-col">
+        ${renderClientList()}
+        ${renderClientHealth()}
+        ${renderExpenses()}
+      </div>
+    </div>
+  `;
+}
+
+// Actions
+function setFilter(type, value = null) {
+  if (state.filter?.type === type && JSON.stringify(state.filter?.value) === JSON.stringify(value)) {
+    state.filter = null;
+  } else {
+    state.filter = { type, value };
+  }
+  saveStateToHash();
+  render();
+}
+
+function clearFilter() {
+  state.filter = null;
+  saveStateToHash();
+  render();
+}
+
+function setChartYear(year) {
+  state.chartYear = year;
+  saveStateToHash();
+  render();
+}
+
+function sortTable(col) {
+  if (state.sortCol === col) {
+    state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+  } else {
+    state.sortCol = col;
+    state.sortDir = col === 'client' ? 'asc' : 'desc';
+  }
+  render();
+}
+
+function setSearch(query) {
+  state.searchQuery = query;
+  render();
+}
+
+// Drill panel
+function openClientDrill(clientName) {
+  const client = data.clients.find(c => c.name.toLowerCase() === clientName.toLowerCase());
+  const invoices = data.invoices.filter(inv =>
+    inv.client.toLowerCase() === clientName.toLowerCase()
+  ).sort((a, b) => new Date(b.date) - new Date(a.date));
+
+  const totalSales = invoices.reduce((sum, inv) => sum + inv.total, 0);
+  const totalPaid = invoices.reduce((sum, inv) => sum + inv.amount_paid, 0);
+  const outstanding = invoices.reduce((sum, inv) => sum + inv.balance, 0);
+
+  document.getElementById('drillTitle').textContent = clientName;
+  document.getElementById('drillContent').innerHTML = `
+    <div class="drill-summary">
+      <div class="drill-stat">
+        <div class="label">Total Sales</div>
+        <div class="value c-blue">${formatRM(totalSales)}</div>
+      </div>
+      <div class="drill-stat">
+        <div class="label">Collected</div>
+        <div class="value c-emerald">${formatRM(totalPaid)}</div>
+      </div>
+      <div class="drill-stat">
+        <div class="label">Outstanding</div>
+        <div class="value c-amber">${formatRM(outstanding)}</div>
+      </div>
+      <div class="drill-stat">
+        <div class="label">Status</div>
+        <div class="value"><span class="tag tag-${(client?.status || 'watch').toLowerCase()}">${client?.status || 'N/A'}</span></div>
+      </div>
+    </div>
+
+    <div class="drill-invoices">
+      <h4>Invoice History (${invoices.length})</h4>
+      <div class="invoice-row header">
+        <div>Invoice</div>
+        <div>Date</div>
+        <div>Qty</div>
+        <div>Unit</div>
+        <div>Total</div>
+        <div>Status</div>
+      </div>
+      ${invoices.map(inv => `
+        <div class="invoice-row">
+          <div>${inv.invoice_num}</div>
+          <div>${inv.date_display}</div>
+          <div>${inv.qty}</div>
+          <div>${formatRM(inv.unit_price)}</div>
+          <div style="font-weight:600">${formatRM(inv.total)}</div>
+          <div><span class="tag tag-${inv.payment_status.toLowerCase()}">${inv.payment_status}</span></div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  document.getElementById('drillPanel').classList.add('open');
+  document.getElementById('backdrop').classList.add('show');
+}
+
+function openMonthDrill(month, year) {
+  const invoices = data.invoices.filter(inv =>
+    inv.month === month && inv.year === year
+  ).sort((a, b) => new Date(b.date) - new Date(a.date));
+
+  const monthData = data.monthly_summary.find(m => m.month === month && m.year === year);
+
+  document.getElementById('drillTitle').textContent = `${month} ${year}`;
+  document.getElementById('drillContent').innerHTML = `
+    <div class="drill-summary">
+      <div class="drill-stat">
+        <div class="label">Total Sales</div>
+        <div class="value c-blue">${formatRM(monthData?.total_sales || 0)}</div>
+      </div>
+      <div class="drill-stat">
+        <div class="label">Collected</div>
+        <div class="value c-emerald">${formatRM(monthData?.collected || 0)}</div>
+      </div>
+      <div class="drill-stat">
+        <div class="label">Pending</div>
+        <div class="value c-amber">${formatRM(monthData?.pending || 0)}</div>
+      </div>
+      <div class="drill-stat">
+        <div class="label">Collection Rate</div>
+        <div class="value">${((monthData?.collection_rate || 0) * 100).toFixed(0)}%</div>
+      </div>
+    </div>
+
+    <div class="drill-invoices">
+      <h4>Invoices (${invoices.length})</h4>
+      <div class="invoice-row header">
+        <div>Invoice</div>
+        <div>Client</div>
+        <div>Qty</div>
+        <div>Unit</div>
+        <div>Total</div>
+        <div>Status</div>
+      </div>
+      ${invoices.map(inv => `
+        <div class="invoice-row">
+          <div>${inv.invoice_num}</div>
+          <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${inv.client}</div>
+          <div>${inv.qty}</div>
+          <div>${formatRM(inv.unit_price)}</div>
+          <div style="font-weight:600">${formatRM(inv.total)}</div>
+          <div><span class="tag tag-${inv.payment_status.toLowerCase()}">${inv.payment_status}</span></div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  document.getElementById('drillPanel').classList.add('open');
+  document.getElementById('backdrop').classList.add('show');
+}
+
+function closeDrill() {
+  document.getElementById('drillPanel').classList.remove('open');
+  document.getElementById('backdrop').classList.remove('show');
+}
+
+// Event listeners
+document.getElementById('backdrop').addEventListener('click', closeDrill);
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeDrill();
+  }
+});
+
+// Load data and initialize
+async function init() {
+  try {
+    const response = await fetch('dashboard_data.json');
+    if (!response.ok) throw new Error('Failed to load data');
+    data = await response.json();
+
+    // Determine available years
+    const years = [...new Set(data.monthly_summary.map(m => m.year))].sort();
+    if (years.length > 0) {
+      state.chartYear = years[years.length - 1]; // Default to latest year
+    }
+
+    loadStateFromHash();
+    render();
+  } catch (error) {
+    document.getElementById('app').innerHTML = `
+      <div class="loading">
+        <div style="color: var(--rose); margin-bottom: 12px;">Failed to load dashboard data</div>
+        <div style="font-size: 13px;">
+          Make sure <code>dashboard_data.json</code> exists in the same directory.<br>
+          Run the Python script to generate it:<br><br>
+          <code>python3 /Users/jarredhanzooi/.hermes/scripts/boochbooch_dashboard.py</code>
+        </div>
+      </div>
+    `;
+    console.error(error);
+  }
+}
+
+init();
+</script>
+</body>
+</html>

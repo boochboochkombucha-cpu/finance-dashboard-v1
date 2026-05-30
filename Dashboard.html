@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>BoochBooch · Dashboard</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  background:#f8f9fa;
+  color:#1a1a2e;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Inter',sans-serif;
+  padding:24px 20px;
+  max-width:600px;
+  margin:0 auto;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ── Header ── */
+.header{
+  margin-bottom:28px;
+}
+.header .brand{
+  font-size:13px;
+  font-weight:600;
+  color:#6b7280;
+  text-transform:uppercase;
+  letter-spacing:.8px;
+  margin-bottom:4px;
+}
+.header h1{
+  font-size:26px;
+  font-weight:700;
+  color:#111827;
+  letter-spacing:-.3px;
+}
+.header .meta{
+  font-size:13px;
+  color:#9ca3af;
+  margin-top:4px;
+}
+
+/* ── Stat Cards ── */
+.stats{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-bottom:28px;
+}
+.stat{
+  background:#fff;
+  border:1px solid #e5e7eb;
+  border-radius:12px;
+  padding:16px;
+  box-shadow:0 1px 2px rgba(0,0,0,.03);
+}
+.stat .label{
+  font-size:11px;
+  color:#9ca3af;
+  text-transform:uppercase;
+  letter-spacing:.4px;
+  font-weight:500;
+}
+.stat .value{
+  font-size:24px;
+  font-weight:700;
+  margin-top:4px;
+  letter-spacing:-.3px;
+}
+.stat .sub{
+  font-size:11px;
+  color:#9ca3af;
+  margin-top:3px;
+}
+.c-emerald{color:#059669}
+.c-amber{color:#d97706}
+.c-blue{color:#2563eb}
+.c-rose{color:#e11d48}
+
+/* ── Section ── */
+.section{
+  background:#fff;
+  border:1px solid #e5e7eb;
+  border-radius:12px;
+  padding:18px 16px;
+  margin-bottom:14px;
+  box-shadow:0 1px 2px rgba(0,0,0,.03);
+}
+.section h2{
+  font-size:14px;
+  font-weight:600;
+  color:#111827;
+  letter-spacing:-.2px;
+  margin-bottom:14px;
+}
+
+/* ── Bar Chart ── */
+.bar-row{
+  display:flex;align-items:center;gap:10px;margin-bottom:6px;
+}
+.bar-row .month{
+  width:28px;text-align:right;font-size:11px;color:#9ca3af;font-weight:500;
+}
+.bar-row .bar-wrap{
+  flex:1;height:18px;background:#f3f4f6;border-radius:4px;overflow:hidden;
+}
+.bar-row .bar-fill{
+  height:100%;background:#059669;border-radius:4px;min-width:2px;
+}
+.bar-row .amount{
+  font-size:12px;color:#374151;font-weight:500;white-space:nowrap;width:58px;text-align:right;
+}
+
+/* ── Table ── */
+.table-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:7px 0;border-bottom:1px solid #f3f4f6;font-size:12px;
+}
+.table-row:last-child{border-bottom:none}
+.table-row.head{
+  font-size:10px;color:#9ca3af;text-transform:uppercase;letter-spacing:.4px;font-weight:600;
+  padding:4px 0 8px;
+}
+.table-row .name{flex:1;color:#374151}
+.table-row .num{width:62px;text-align:right;font-weight:500;color:#111827}
+
+/* ── Tags ── */
+.tag{
+  display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:600;letter-spacing:.2px;
+}
+.tag-good{background:#ecfdf5;color:#059669}
+.tag-watch{background:#fffbeb;color:#d97706}
+.tag-risk{background:#fef2f2;color:#dc2626}
+
+/* ── Progress ── */
+.progress-wrap{margin-top:8px}
+.progress-label{
+  display:flex;justify-content:space-between;font-size:11px;color:#6b7280;margin-bottom:6px;
+}
+.progress-bar{
+  height:8px;background:#f3f4f6;border-radius:4px;overflow:hidden;
+}
+.progress-fill{
+  height:100%;background:#2563eb;border-radius:4px;
+}
+
+/* ── Checklist ── */
+.checklist{list-style:none}
+.checklist li{
+  font-size:12px;color:#374151;padding:5px 0;
+  padding-left:20px;position:relative;
+}
+.checklist li::before{
+  content:'○';position:absolute;left:0;color:#d1d5db;font-size:13px;
+}
+
+/* ── Footer ── */
+.footer{
+  text-align:center;font-size:10px;color:#d1d5db;margin-top:20px;
+}
+
+/* ── Divider ── */
+hr{border:none;border-top:1px solid #f3f4f6;margin:14px 0}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="brand">BoochBooch Kombucha</div>
+  <h1>Finance Dashboard</h1>
+  <div class="meta">May 2026 · Updated 30 May · Source: sales spreadsheet.xlsx</div>
+</div>
+
+<div class="stats">
+  <div class="stat">
+    <div class="label">All-Time Revenue</div>
+    <div class="value c-blue">RM 23,622</div>
+    <div class="sub">166 invoices · 52 clients</div>
+  </div>
+  <div class="stat">
+    <div class="label">Outstanding</div>
+    <div class="value c-amber">RM 2,861</div>
+    <div class="sub">87.9% collected</div>
+  </div>
+  <div class="stat">
+    <div class="label">May 2026 Sales</div>
+    <div class="value c-emerald">RM 2,656</div>
+    <div class="sub">Current month</div>
+  </div>
+  <div class="stat">
+    <div class="label">Tracked Expenses</div>
+    <div class="value c-rose">RM 2,485</div>
+    <div class="sub">⚠ undercounted</div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Monthly Revenue · 2026</h2>
+  <div class="bar-row">
+    <span class="month">Jan</span><span class="bar-wrap"><span class="bar-fill" style="width:78%"></span></span><span class="amount">RM 2,754</span>
+  </div>
+  <div class="bar-row">
+    <span class="month">Feb</span><span class="bar-wrap"><span class="bar-fill" style="width:45%"></span></span><span class="amount">RM 1,590</span>
+  </div>
+  <div class="bar-row">
+    <span class="month">Mar</span><span class="bar-wrap"><span class="bar-fill" style="width:100%"></span></span><span class="amount">RM 3,497</span>
+  </div>
+  <div class="bar-row">
+    <span class="month">Apr</span><span class="bar-wrap"><span class="bar-fill" style="width:67%"></span></span><span class="amount">RM 2,376</span>
+  </div>
+  <div class="bar-row">
+    <span class="month">May</span><span class="bar-wrap"><span class="bar-fill" style="width:75%"></span></span><span class="amount">RM 2,656</span>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Top Outstanding · RM 2,861</h2>
+  <div class="table-row head"><span class="name">Client</span><span class="num">Amount</span></div>
+  <div class="table-row"><span class="name">Tedboy Jaya One</span><span class="num">RM 549</span></div>
+  <div class="table-row"><span class="name">LL Fresh Mkt 16 Sierra</span><span class="num">RM 480</span></div>
+  <div class="table-row"><span class="name">Fiancee Cafe</span><span class="num">RM 331</span></div>
+  <div class="table-row"><span class="name">Lyfe Cafe</span><span class="num">RM 324</span></div>
+  <div class="table-row"><span class="name">Tedboy Bangsar South</span><span class="num">RM 216</span></div>
+  <div class="table-row"><span class="name">Tedboy Tealwi</span><span class="num">RM 216</span></div>
+  <div class="table-row"><span class="name">Tedboy Jaya One</span><span class="num">RM 180</span></div>
+  <div class="table-row"><span class="name">LL Fresh Mkt PP</span><span class="num">RM 171</span></div>
+  <div class="table-row"><span class="name">Tedboy Atria mall</span><span class="num">RM 117</span></div>
+  <div class="table-row"><span class="name">Tedboy Telawi</span><span class="num">RM 108</span></div>
+</div>
+
+<div class="section">
+  <h2>Client Health</h2>
+  <div class="table-row">
+    <span class="name"><span class="tag tag-good">GOOD</span> Paying on time</span>
+    <span class="num">45</span>
+  </div>
+  <div class="table-row">
+    <span class="name"><span class="tag tag-watch">WATCH</span> Slow or irregular</span>
+    <span class="num">12</span>
+  </div>
+  <div class="table-row">
+    <span class="name"><span class="tag tag-risk">RISK</span> Possibly inactive</span>
+    <span class="num">0</span>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Progress · RM 10K/month target</h2>
+  <div class="progress-wrap">
+    <div class="progress-label"><span>Current ~RM 2,574/mo</span><span>~25%</span></div>
+    <div class="progress-bar"><div class="progress-fill" style="width:25%"></div></div>
+  </div>
+  <div style="font-size:11px;color:#9ca3af;margin-top:8px">
+    Need 3.9× growth to hit target. Based on last 5 months average.
+  </div>
+</div>
+
+<div class="section">
+  <h2>Expenses Breakdown</h2>
+  <div class="table-row head"><span class="name">Category</span><span class="num">Amount</span></div>
+  <div class="table-row"><span class="name">Packaging</span><span class="num">RM 1,474</span></div>
+  <div class="table-row"><span class="name">Logistics · Fuel</span><span class="num">RM 525</span></div>
+  <div class="table-row"><span class="name">Ingredients · Base</span><span class="num">RM 223</span></div>
+  <div class="table-row"><span class="name">Ingredients · Flavor</span><span class="num">RM 201</span></div>
+  <div class="table-row"><span class="name">Marketing</span><span class="num">RM 55</span></div>
+  <div class="table-row"><span class="name">Equipment & Maintenance</span><span class="num">RM 6</span></div>
+</div>
+
+<div class="section">
+  <h2>This Week</h2>
+  <ul class="checklist">
+    <li>Chase Tedboy outstanding — 6 branches, RM 1,386</li>
+    <li>Follow up Ninja Van Cold</li>
+    <li>Log unreceipted expenses · send photo to Hermes</li>
+    <li>Fill in recipe details in Obsidian</li>
+    <li>Cross-ref CIMB outlet names with real names</li>
+  </ul>
+</div>
+
+<div class="footer">
+  Single source of truth: sales spreadsheet.xlsx · Built by Hermes
+</div>
+
+</body>
+</html>
